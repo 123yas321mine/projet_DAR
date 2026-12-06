@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Louage distribué</title>
+    <style>
+        :root { --navy:#0B2A43; --amber:#F2A900; --teal:#1C7293; --green:#2E8B6F; --red:#C8553D;
+            --bg:#EEF3F8; --card:#FFFFFF; --text:#1F2937; --muted:#6B7F94; }
+        * { box-sizing: border-box; }
+        body { margin:0; font-family: Calibri, "Segoe UI", Arial, sans-serif; background:var(--bg); color:var(--text); }
+        header { background:var(--navy); color:#fff; padding:14px 24px; display:flex; justify-content:space-between; align-items:center; }
+        header h1 { margin:0; font-family: Cambria, Georgia, serif; font-size:24px; }
+        header .qui { color:var(--amber); font-weight:bold; }
+        main { max-width:1100px; margin:20px auto; padding:0 16px; display:grid; grid-template-columns: 3fr 2fr; gap:16px; }
+        section { background:var(--card); border-radius:12px; padding:16px; box-shadow:0 1px 4px rgba(0,0,0,.08); }
+        section h2 { margin:0 0 12px; font-size:18px; color:var(--navy); font-family: Cambria, Georgia, serif; }
+        .full { grid-column: 1 / -1; }
+        .trajet { border:1px solid #D6DEE7; border-radius:10px; padding:12px; margin-bottom:10px; display:flex; align-items:center; gap:12px; }
+        .trajet .info { flex:1; }
+        .trajet .route { font-weight:bold; color:var(--navy); font-size:17px; }
+        .barre { height:8px; background:#E3E9EF; border-radius:4px; margin-top:6px; overflow:hidden; }
+        .barre span { display:block; height:100%; background:var(--green); }
+        .barre span.plein { background:var(--red); }
+        button { border:0; border-radius:8px; padding:8px 14px; font-weight:bold; cursor:pointer; background:var(--amber); color:var(--navy); }
+        button.sec { background:#D6DEE7; }
+        button:disabled { opacity:.45; cursor:not-allowed; }
+        ul { list-style:none; margin:0; padding:0; }
+        li.res { display:flex; justify-content:space-between; align-items:center; padding:6px 0; border-bottom:1px solid #E3E9EF; }
+        #notifs { max-height:260px; overflow-y:auto; }
+        #notifs li { padding:6px 8px; margin-bottom:6px; border-radius:8px; background:var(--bg); font-size:14px; }
+        #notifs li.conf { border-left:4px solid var(--green); }
+        #notifs li.info { border-left:4px solid var(--teal); }
+        #notifs li.alerte { border-left:4px solid var(--red); background:#FBEAE6; font-weight:bold; }
+        .compteurs { display:flex; gap:12px; margin-bottom:12px; }
+        .compteur { flex:1; background:var(--navy); color:#fff; border-radius:10px; padding:10px; text-align:center; }
+        .compteur b { display:block; font-size:28px; color:var(--amber); font-family: Cambria, Georgia, serif; }
+        table { width:100%; border-collapse:collapse; font-size:14px; }
+        th { text-align:left; background:#D6DEE7; padding:6px 8px; color:var(--navy); }
+        td { padding:6px 8px; border-bottom:1px solid #E3E9EF; }
+        .tag { padding:2px 8px; border-radius:10px; color:#fff; font-size:12px; }
+        .tag.topic { background:var(--teal); } .tag.queue { background:var(--green); }
+        #login { position:fixed; inset:0; background:rgba(11,42,67,.92); display:flex; align-items:center; justify-content:center; }
+        #login div { background:#fff; padding:28px; border-radius:14px; text-align:center; min-width:300px; }
+        #login input { padding:10px; font-size:16px; border:1px solid #AAB7C4; border-radius:8px; width:100%; margin:12px 0; }
+        #toast { position:fixed; bottom:20px; left:50%; transform:translateX(-50%); background:var(--navy); color:#fff; padding:10px 18px; border-radius:10px; display:none; }
+        #statut { font-size:13px; color:var(--muted); }
+        @media (max-width: 800px) { main { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+<div id="login"><div>
+    <h2 style="margin:0">Louage distribué</h2>
+    <p>Entrez votre nom de passager</p>
+    <input id="nom" placeholder="Ex. YAS" autofocus>
+    <button onclick="entrer()">Entrer</button>
+</div></div>
+
+<header>
+    <h1>Louage distribué</h1>
+    <div>Passager : <span class="qui" id="qui"></span> · <span id="statut">connexion...</span></div>
+</header>
+
+<main>
+    <section>
+        <h2>Trajets disponibles</h2>
+        <div id="trajets"></div>
+    </section>
+
+    <div>
+        <section style="margin-bottom:16px">
+            <h2>Mes réservations</h2>
+            <ul id="mesRes"></ul>
+            <p id="aucuneRes" style="color:var(--muted);margin:0">Aucune réservation.</p>
+        </section>
+        <section>
+            <h2>Notifications en direct (JMS)</h2>
+            <ul id="notifs"></ul>
+        </section>
+    </div>
+
+    <section class="full">
+        <h2>Monitoring des messages (remplace la console ActiveMQ)</h2>
+        <div class="compteurs">
+            <div class="compteur"><b id="cTopic">0</b>messages Topic (louage.topic)</div>
+            <div class="compteur"><b id="cQueue">0</b>confirmations Queue (louage.confirmation)</div>
+            <div class="compteur"><b id="cTotal">0</b>messages reçus au total</div>
+        </div>
+        <table>
+            <thead><tr><th>Heure</th><th>Destination</th><th>Message</th></tr></thead>
+            <tbody id="journal"></tbody>
+        </table>
+    </section>
+</main>
+<div id="toast"></div>
+
+<script>
+    let nom = null;
+    let mesReservations = [];   // {id, trajet}
+    let trajetsCache = [];
+    let nTopic = 0, nQueue = 0;
+    const $ = id => document.getElementById(id);
+
+    function entrer() {
+        const v = $('nom').value.trim();
+        if (!v) return;
+        nom = v;
+        $('login').style.display = 'none';
+        $('qui').textContent = nom;
+        charger();
+        connecter();
+        setInterval(charger, 5000);
+    }
+    $('nom').addEventListener('keydown', e => { if (e.key === 'Enter') entrer(); });
+
+    function toast(msg) {
+        const t = $('toast');
+        t.textContent = msg; t.style.display = 'block';
+        setTimeout(() => t.style.display = 'none', 2500);
+    }
+
+    async function charger() {
+        try {
+            const r = await fetch('/api/trajets');
+            trajetsCache = await r.json();
+            if (trajetsCache.erreur) { toast(trajetsCache.erreur); return; }
+            afficherTrajets();
+        } catch (e) { toast('Serveur indisponible'); }
+    }
+
+    function afficherTrajets() {
+        const zone = $('trajets');
+        zone.innerHTML = '';
+        trajetsCache.forEach(t => {
+            const div = document.createElement('div');
+            div.className = 'trajet';
+            const pct = Math.round(100 * (t.total - t.libres) / t.total);
+            const info = document.createElement('div');
+            info.className = 'info';
+            const route = document.createElement('div');
+            route.className = 'route';
+            route.textContent = t.depart + ' → ' + t.arrivee;
+            const places = document.createElement('div');
+            places.textContent = t.libres + ' place(s) libre(s) sur ' + t.total;
+            const barre = document.createElement('div');
+            barre.className = 'barre';
+            const rempli = document.createElement('span');
+            rempli.style.width = pct + '%';
+            if (t.libres === 0) rempli.className = 'plein';
+            barre.appendChild(rempli);
+            info.append(route, places, barre);
+            const bouton = document.createElement('button');
+            bouton.textContent = t.libres === 0 ? 'Complet' : 'Réserver';
+            bouton.disabled = t.libres === 0;
+            bouton.onclick = () => reserver(t.id);
+            div.append(info, bouton);
+            zone.appendChild(div);
+        });
+    }
+
+    async function reserver(trajet) {
+        try {
+            const r = await fetch('/api/reserver?nom=' + encodeURIComponent(nom) + '&trajet=' + trajet, { method: 'POST' });
+            const j = await r.json();
+            if (j.erreur) { toast(j.erreur); return; }
+            if (j.id === -1) { toast('Louage complet !'); }
+            else { mesReservations.push({ id: j.id, trajet }); afficherReservations(); }
+            charger();
+        } catch (e) { toast('Réservation impossible'); }
+    }
+
+    async function annuler(id) {
+        try {
+            const r = await fetch('/api/annuler?id=' + id, { method: 'POST' });
+            const j = await r.json();
+            if (j.ok) mesReservations = mesReservations.filter(x => x.id !== id);
+            afficherReservations();
+            charger();
+        } catch (e) { toast('Annulation impossible'); }
+    }
+
+    function afficherReservations() {
+        const ul = $('mesRes');
+        ul.innerHTML = '';
+        $('aucuneRes').style.display = mesReservations.length ? 'none' : 'block';
+        mesReservations.forEach(x => {
+            const t = trajetsCache.find(tr => tr.id === x.trajet);
+            const li = document.createElement('li');
+            li.className = 'res';
+            const txt = document.createElement('span');
+            txt.textContent = 'Réservation n°' + x.id + (t ? ' (' + t.depart + ' → ' + t.arrivee + ')' : '');
+            const b = document.createElement('button');
+            b.className = 'sec'; b.textContent = 'Annuler';
+            b.onclick = () => annuler(x.id);
+            li.append(txt, b);
+            ul.appendChild(li);
+        });
+    }
+
+    function connecter() {
+        const es = new EventSource('/api/events?nom=' + encodeURIComponent(nom));
+        es.onopen = () => { $('statut').textContent = 'connecté à ActiveMQ'; };
+        es.onerror = () => { $('statut').textContent = 'déconnecté'; };
+        es.onmessage = e => { recevoir(e.data); charger(); };
+    }
+
+    function recevoir(texte) {
+        const estQueue = texte.startsWith('[CONFIRMATION]');
+        const message = texte.replace(/^\[(CONFIRMATION|INFO)\]\s*/, '');
+        if (estQueue) nQueue++; else nTopic++;
+        $('cTopic').textContent = nTopic;
+        $('cQueue').textContent = nQueue;
+        $('cTotal').textContent = nTopic + nQueue;
+
+        const li = document.createElement('li');
+        li.className = estQueue ? 'conf' : (message.includes('COMPLET') ? 'alerte' : 'info');
+        li.textContent = message;
+        const liste = $('notifs');
+        liste.insertBefore(li, liste.firstChild);
+
+        const tr = document.createElement('tr');
+        const heure = document.createElement('td');
+        heure.textContent = new Date().toLocaleTimeString('fr-FR');
+        const dest = document.createElement('td');
+        const tag = document.createElement('span');
+        tag.className = 'tag ' + (estQueue ? 'queue' : 'topic');
+        tag.textContent = estQueue ? 'louage.confirmation' : 'louage.topic';
+        dest.appendChild(tag);
+        const msg = document.createElement('td');
+        msg.textContent = message;
+        tr.append(heure, dest, msg);
+        const corps = $('journal');
+        corps.insertBefore(tr, corps.firstChild);
+        while (corps.children.length > 50) corps.removeChild(corps.lastChild);
+    }
+
+    afficherReservations();
+</script>
+</body>
+</html>
