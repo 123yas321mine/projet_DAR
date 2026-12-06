@@ -20,17 +20,13 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.Executors;
 
-/**
- * Site web du louage : sert la page HTML, appelle le serveur en RMI
- * et pousse les notifications JMS vers le navigateur (Server-Sent Events).
- * Lancer après ActiveMQ et ServeurRMI, puis ouvrir http://localhost:8080
- */
+
 public class WebServer {
 
     private static IReservation service;
     private static final Map<String, Feed> feeds = new ConcurrentHashMap<>();
 
-    /** Un passager web : son écouteur JMS et ses navigateurs connectés. */
+    
     private static class Feed {
         final List<OutputStream> sinks = new CopyOnWriteArrayList<>();
         NotificationListener listener;
@@ -50,7 +46,7 @@ public class WebServer {
         System.out.println("Site web démarré : http://localhost:9090");
     }
 
-    // ---------- pages et API ----------
+    
 
     private static void page(HttpExchange ex) throws IOException {
         String chemin = ex.getRequestURI().getPath();
@@ -111,7 +107,7 @@ public class WebServer {
         }
     }
 
-    /** Flux de notifications (Server-Sent Events) pour un passager. */
+    
     private static void events(HttpExchange ex) throws IOException {
         try {
             String nom = nomValide(parametres(ex).get("nom"));
@@ -119,7 +115,7 @@ public class WebServer {
             synchronized (f) {
                 if (f.listener == null) {
                     f.listener = new NotificationListener(nom, texte -> diffuser(f, texte));
-                    f.listener.demarrer();   // abonnement au Topic + Queue (via JNDI)
+                    f.listener.demarrer();   
                 }
             }
             ex.getResponseHeaders().set("Content-Type", "text/event-stream; charset=utf-8");
@@ -128,7 +124,7 @@ public class WebServer {
             OutputStream os = ex.getResponseBody();
             os.write(": connecte\n\n".getBytes(StandardCharsets.UTF_8));
             os.flush();
-            f.sinks.add(os);   // la connexion reste ouverte
+            f.sinks.add(os);  
         } catch (Exception e) {
             erreur(ex, e);
         }
@@ -143,12 +139,12 @@ public class WebServer {
                     sink.flush();
                 }
             } catch (IOException e) {
-                f.sinks.remove(sink);   // navigateur fermé
+                f.sinks.remove(sink);   
             }
         }
     }
 
-    // ---------- utilitaires ----------
+    
 
     private static Map<String, String> parametres(HttpExchange ex) throws IOException {
         Map<String, String> m = new HashMap<>();
@@ -163,7 +159,7 @@ public class WebServer {
         return m;
     }
 
-    /** Évite les apostrophes dans le nom : il sert dans le sélecteur JMS. */
+    
     private static String nomValide(String nom) {
         if (nom == null) throw new IllegalArgumentException("Nom manquant");
         String propre = nom.replaceAll("[^\\p{L}\\p{N}_ -]", "").trim();
