@@ -64,7 +64,7 @@ public class ReservationImpl extends UnicastRemoteObject implements IReservation
                 + t.getDepart() + " -> " + t.getArrivee() + ")");
         producer.publierTopic("Trajet " + trajetId + " : " + libres(t) + " place(s) libre(s)");
 
-        // Fonction innovante : louage complet -> départ
+        
         if (liste.size() == t.getPlacesTotales()) {
             producer.publierTopic("🚐 Louage " + t.getDepart() + " → " + t.getArrivee()
                     + " COMPLET : départ imminent !");
