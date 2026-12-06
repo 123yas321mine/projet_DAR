@@ -26,7 +26,7 @@ import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.rmi.Naming;
 
-/** Interface graphique Swing du client (remplace le menu console). */
+
 public class ClientGUI extends JFrame {
 
     private final IReservation service;
@@ -66,7 +66,7 @@ public class ClientGUI extends JFrame {
     private void construireInterface() {
         setLayout(new BorderLayout(8, 8));
 
-        // --- Haut : tableau des trajets ---
+       
         table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         table.setRowHeight(24);
         JPanel haut = new JPanel(new BorderLayout());
@@ -80,7 +80,7 @@ public class ClientGUI extends JFrame {
         boutonsTrajets.add(btnActualiser);
         haut.add(boutonsTrajets, BorderLayout.SOUTH);
 
-        // --- Bas gauche : mes réservations ---
+        
         JPanel panneauRes = new JPanel(new BorderLayout());
         panneauRes.setBorder(BorderFactory.createTitledBorder("Mes réservations"));
         panneauRes.add(new JScrollPane(listeReservations), BorderLayout.CENTER);
@@ -88,7 +88,7 @@ public class ClientGUI extends JFrame {
         panneauRes.add(btnAnnuler, BorderLayout.SOUTH);
         panneauRes.setPreferredSize(new Dimension(260, 200));
 
-        // --- Bas droite : notifications JMS ---
+    
         notifications.setEditable(false);
         JPanel panneauNotif = new JPanel(new BorderLayout());
         panneauNotif.setBorder(BorderFactory.createTitledBorder("Notifications (JMS)"));
@@ -102,7 +102,7 @@ public class ClientGUI extends JFrame {
         principal.setDividerLocation(250);
         add(principal, BorderLayout.CENTER);
 
-        // --- Actions ---
+        
         btnActualiser.addActionListener(e -> rafraichir());
         btnReserver.addActionListener(e -> reserver());
         btnAnnuler.addActionListener(e -> annuler());
