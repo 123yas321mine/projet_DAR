@@ -13,10 +13,10 @@ public class ClientApp {
             System.out.print("Votre nom : ");
             String nom = sc.nextLine().trim();
 
-            // RMI
+            
             IReservation service = (IReservation) Naming.lookup("rmi://localhost:1099/Reservation");
 
-            // JMS (Topic + Queue via JNDI)
+            
             NotificationListener listener = new NotificationListener(nom);listener.demarrer();
 
             int choix = -1;
