@@ -12,19 +12,19 @@ import javax.jms.Session;
 import javax.jms.TextMessage;
 import java.util.function.Consumer;
 
-/** Côté client : reçoit les messages du Topic et ses confirmations (Queue). */
+
 public class NotificationListener {
 
     private final String nomPassager;
-    private final Consumer<String> sortie;   // où afficher (console ou interface graphique)
+    private final Consumer<String> sortie;   
     private Connection connection;
 
-    /** Version console */
+
     public NotificationListener(String nomPassager) {
         this(nomPassager, texte -> System.out.println("\n" + texte));
     }
 
-    /** Version générique : la sortie est fournie par l'appelant (ex. interface Swing) */
+    
     public NotificationListener(String nomPassager, Consumer<String> sortie) {
         this.nomPassager = nomPassager;
         this.sortie = sortie;
@@ -39,7 +39,7 @@ public class NotificationListener {
         Session session = connection.createSession(false, Session.AUTO_ACKNOWLEDGE);
 
         MessageConsumer cTopic = session.createConsumer(topic);
-        // Le sélecteur : ce passager ne reçoit que ses propres confirmations
+        
         MessageConsumer cQueue = session.createConsumer(queue, "passager = '" + nomPassager + "'");
 
         cTopic.setMessageListener(m -> afficher("[INFO]", m));
