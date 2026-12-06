@@ -12,9 +12,9 @@ public interface IReservation extends Remote {
 
     int placesLibres(int trajetId) throws RemoteException;
 
-    /** Retourne l'id de la réservation, ou -1 si le louage est complet. */
+    
     int reserverPlace(int trajetId, String passager) throws RemoteException;
 
-    /** Retourne true si la réservation existait et a été annulée. */
+    
     boolean annulerReservation(int reservationId) throws RemoteException;
 }
