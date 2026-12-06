@@ -10,7 +10,7 @@ import javax.jms.MessageProducer;
 import javax.jms.Session;
 import javax.jms.TextMessage;
 
-/** Côté serveur : publie sur le Topic (tous) et la Queue (un passager). */
+
 public class NotificationProducer {
 
     private Session session;
@@ -34,7 +34,7 @@ public class NotificationProducer {
         }
     }
 
-    /** Diffusion à tous les clients abonnés. */
+    
     public void publierTopic(String texte) {
         try {
             topicProducer.send(session.createTextMessage(texte));
@@ -43,7 +43,7 @@ public class NotificationProducer {
         }
     }
 
-    /** Message destiné à un passager précis (propriété "passager"). */
+    
     public void confirmer(String passager, String texte) {
         try {
             TextMessage m = session.createTextMessage(texte);
