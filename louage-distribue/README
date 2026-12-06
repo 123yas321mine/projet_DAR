@@ -3,7 +3,6 @@ Nom de projet :Louage distribué
 Application Java de réservation de places de louage, avec notifications en temps réel.
 
 le condidat: Yasmine Charaa LSI3 1.2
-lien du github:https://github.com/123yas321mine/louage-distribue
 
  Technologies
 - RMI : réserver, annuler, consulter les places (client → serveur)
